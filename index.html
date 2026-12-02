@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLD-X 2.0 | نظام التنبؤ الكمّي بأسعار الذهب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#0d1117;color:#e6e6e6;line-height:1.8}
+.container{max-width:1000px;margin:0 auto;padding:0 20px}
+.hero{text-align:center;padding:70px 20px 50px;border-bottom:1px solid #21262d}
+.badge{display:inline-block;border:1px solid #d4af37;color:#d4af37;padding:5px 16px;border-radius:30px;font-size:13px;margin-bottom:20px}
+h1{font-size:46px;color:#d4af37;margin-bottom:10px}
+.subtitle{color:#9aa4b0;font-size:17px;max-width:680px;margin:0 auto 28px}
+.stats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.stat{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:14px 28px}
+.stat b{display:block;font-size:26px;color:#d4af37}.stat span{color:#9aa4b0;font-size:13px}
+section{padding:55px 0}
+h2{font-size:28px;color:#d4af37;margin-bottom:6px}
+.sub{color:#9aa4b0;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:20px}
+.card h3{color:#f1c40f;font-size:17px;margin-bottom:8px}
+.card p{color:#9aa4b0;font-size:14px}
+table{width:100%;border-collapse:collapse;background:#161b22;border-radius:12px;overflow:hidden;margin:16px 0}
+th{background:#1c2128;color:#d4af37;padding:12px;text-align:right;font-size:14px}
+td{padding:11px 12px;border-top:1px solid #21262d;font-size:14px}
+.win{color:#2ecc71;font-weight:bold}.lose{color:#e74c3c;font-weight:bold}
+.chart{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:14px;margin:14px 0}
+.chart h3{color:#f1c40f;font-size:15px;margin-bottom:10px}
+.verdict{background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:24px;margin-top:20px}
+.verdict p{color:#9aa4b0;margin-top:8px}
+pre{direction:ltr;text-align:left;background:#010409;border:1px solid #21262d;border-radius:10px;padding:14px;font-size:13px;overflow-x:auto;color:#9ecbff}
+footer{border-top:1px solid #21262d;padding:32px 20px;text-align:center;color:#9aa4b0;font-size:12px}
+a{color:#d4af37}
+@media(max-width:600px){h1{font-size:32px}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="container">
+<span class="badge">v2.0 • إعادة بناء كمّية كاملة لنظام GOLD-X 3.0</span>
+<h1>🥇 GOLD-X 2.0</h1>
+<p class="subtitle">نظام تنبؤ كمّي بأسعار الذهب: كاشف حالة HMM ثلاثي، تعلّم آلي LightGBM (انحدار + تصنيف + كمّيات للثقة)، واختبار Walk-Forward صارم على 12 سنة بيانات حقيقية.</p>
+<div class="stats">
+<div class="stat"><b>12</b><span>سنة بيانات 2015–2026</span></div>
+<div class="stat"><b>17</b><span>حلقة اختبار Walk-Forward</span></div>
+<div class="stat"><b>2142</b><span>يوم تنبؤ خالص</span></div>
+<div class="stat"><b>57.8%</b><span>دقة 5 أيام (أعلى 20% قناعة)</span></div>
+</div>
+</div></header>
+
+<section><div class="container">
+<h2>🔧 من وصفي إلى كمّي: ماذا تغيّر؟</h2>
+<p class="sub">كل ثغرة في التصميم الأصلي أُغلقت ببديل إحصائي قابل للاختبار:</p>
+<div class="grid">
+<div class="card"><h3>🧠 كاشف الحالة</h3><p>من عتبات يدوية ثابتة إلى <b style="color:#e6e6e6">HMM من 3 حالات</b> (هادئ/ضغط/أزمة) يُدرَّب بـ EM على (تقلب الذهب، VIX، الأسهم) ويُرشَّح سببيًا — يكتشف التحول قبل وقوعه.</p></div>
+<div class="card"><h3>📐 من قواعد إلى نماذج</h3><p>«تقدير متوقع %» بلا معادلة ← <b style="color:#e6e6e6">LightGBM</b> يتعلم من 19 ميزة هندسية (تغيرات %، تأخيرات، ارتباطات، تفاعلات DXY×VIX).</p></div>
+<div class="card"><h3>⚖️ أوزان ديناميكية</h3><p>أوزان يدوية متجمدة ← إعادة تدريب كل 6 أشهر، واحتمالات الحالة نفسها ميزات دخل للنموذج.</p></div>
+<div class="card"><h3>🎯 احتمالات لا أوامر</h3><p>«توصية واحدة» ← نطاق ثقة 10–90% + <b style="color:#e6e6e6">بوابة قناعة</b>: التداول فقط في أعلى 20% ثقة.</p></div>
+</div>
+</div></section>
+
+<section style="background:#161b22"><div class="container">
+<h2>📊 نتائج الاختبار الرجعي (خارج العينة 2018–2026)</h2>
+<p class="sub">يشمل كوفيد 2020، هبوط 2022، وصعود 2024–2026 — أقسى الظروف الممكنة.</p>
+<h3 style="color:#f1c40f">دقة الاتجاه حسب الأفق والقناعة</h3>
+<table>
+<tr><th>النموذج</th><th>دقة الاتجاه</th></tr>
+<tr><td>يومي — جميع الإشارات</td><td>49.4% <span style="color:#9aa4b0">(≈ عشوائي: الذهب يوميًا شبه عشوائي)</span></td></tr>
+<tr><td>يومي — أعلى 20% قناعة</td><td class="win">53.8%</td></tr>
+<tr><td>5 أيام — جميع الإشارات</td><td>52.0%</td></tr>
+<tr><td>🥇 5 أيام — أعلى 20% قناعة</td><td class="win">57.8%</td></tr>
+<tr><td>ARIMA(1,1,1)</td><td class="lose">48.3%</td></tr>
+</table>
+<h3 style="color:#f1c40f">الاستراتيجية (حجم مرجّح + بوابة ثقة)</h3>
+<table>
+<tr><th>الاستراتيجية</th><th>Sharpe</th><th>العائد</th><th>أقصى هبوط</th></tr>
+<tr><td>🥇 انحدار + بوابة 20%</td><td class="win">+0.24</td><td class="win">+6.4%</td><td class="win">−5.9%</td></tr>
+<tr><td>تصنيف + بوابة 20%</td><td>+0.21</td><td>+11.9%</td><td>−18.1%</td></tr>
+<tr><td>شراء واستمرار <span style="color:#9aa4b0">(سوق صاعد تاريخيًا)</span></td><td>+0.80</td><td>+180%</td><td>−28.4%</td></tr>
+<tr><td>ARIMA</td><td class="lose">−0.15</td><td class="lose">−1.6%</td><td>−4.0%</td></tr>
+</table>
+<div class="chart"><h3>📈 كاشف الحالة HMM فوق سعر الذهب (2015–2026)</h3>{svg_regime}</div>
+<div class="chart"><h3>📉 منحنيات الأداء خارج العينة</h3>{svg_eq}</div>
+<div class="chart"><h3>🧩 أهمية الميزات — نصف ميزات النظام الأصلي لم يكن له قيمة إحصائية</h3>{svg_fi}</div>
+<div class="verdict">
+<h3 style="color:#d4af37">⚖️ الحكم الصادق</h3>
+<p>النموذج <b style="color:#e6e6e6">لا يتفوق على العشوائي في التنبؤ اليومي الكامل</b> — وهذه خلاصة علمية صادقة: الذهب يوميًا قريب من المشي العشوائي. الحافة الحقيقية تتركز في <b style="color:#e6e6e6">أعلى 20% قناعة</b> (53.8% يوميًا، 57.8% على أفق 5 أيام) — أي أن قيمة النظام هي <b style="color:#e6e6e6">ترشيح الإشارة من الضجيج</b>، لا التنبؤ المستمر.</p>
+<p>لا يتفوق على «شراء واستمرار» في نافذة شهدت أقوى سوق صاعدة تاريخيًا للذهب؛ في سوق عرضي/هابط تنقلب المقارنة لصالح النظام. ملاحظة معايرة: تغطية نطاق الثقة 80% كانت 64.4% — تُوسَّع النطاقات ~25% قبل الاستخدام الفعلي.</p>
+</div>
+</div></section>
+
+<section><div class="container">
+<h2>🚀 عن المشروع</h2>
+<p class="sub">كود النظام الكامل (Python) وقابلية إعادة إنتاج كل نتيجة موجودان في المستودع:</p>
+<pre>git clone https://github.com/NAJIB-26/gold-x.git
+cd gold-x
+pip install pandas numpy lightgbm statsmodels matplotlib
+python gold_x_system.py</pre>
+<p style="color:#9aa4b0;font-size:14px;margin-top:12px">⚠️ نظام بحثي لأغراض تعليمية، وليس نصيحة استثمارية. التداول ينطوي على مخاطر عالية.</p>
+</div></section>
+
+<footer><p>🥇 GOLD-X 2.0 • إعادة بناء كمّية من GOLD-X 3.0 • بيانات Yahoo Finance</p></footer>
+</body>
+</html>
