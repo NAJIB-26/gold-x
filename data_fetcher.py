@@ -40,29 +40,70 @@ def fetch_live_data(force_refresh: bool = False) -> dict[str, Any] | None:
     del force_refresh
     try:
         series: dict[str, pd.Series] = {}
+        warnings: list[str] = []
+        source_by_name: dict[str, str] = {}
         for name, ticker in TICKERS.items():
-            series[name] = _close(_history(ticker))
+            try:
+                series[name] = _close(_history(ticker))
+                if series[name].empty:
+                    raise ValueError(f"No valid closes for {ticker}")
+                source_by_name[name] = f"Yahoo Finance {ticker}"
+            except Exception as exc:
+                series[name] = pd.Series(dtype="float64")
+                if name == "gold":
+                    raise ValueError(f"Gold source unavailable: {exc}") from exc
+                warnings.append(f"تعذر تحديث مؤشر {name} من Yahoo Finance؛ استُخدمت قيمة احتياطية.")
         gold = series["gold"]
         if gold.empty:
             raise ValueError("Gold price history is empty")
         returns = gold.pct_change().dropna()
         g1 = _change(gold, 1) or 0.0
+        dxy_change = _change(series["dxy"], 5)
+        nasdaq_change = _change(series["nasdaq"], 5)
+        vix_value = float(series["vix"].iloc[-1]) if not series["vix"].empty else None
+        if dxy_change is None:
+            warnings.append("لم يتوفر سجل كافٍ للدولار؛ استُخدمت قيمة التغير الاحتياطية 0.0.")
+        if nasdaq_change is None:
+            warnings.append("لم يتوفر سجل كافٍ لناسداك؛ استُخدمت قيمة التغير الاحتياطية 0.0.")
+        if vix_value is None:
+            warnings.append("لم تتوفر قراءة VIX؛ استُخدمت القيمة الاحتياطية 20.0.")
+        dxy_source = source_by_name.get("dxy", "احتياطي ثابت: 0.0") if dxy_change is not None else "احتياطي ثابت: 0.0 (سجل غير كافٍ)"
+        nasdaq_source = source_by_name.get("nasdaq", "احتياطي ثابت: 0.0") if nasdaq_change is not None else "احتياطي ثابت: 0.0 (سجل غير كافٍ)"
+        live_sources = {
+            "current_price": "Yahoo Finance GC=F futures",
+            "price_change": "Yahoo Finance GC=F futures",
+            "gold_change_1d": "Yahoo Finance GC=F futures",
+            "gold_change_5d": "Yahoo Finance GC=F futures",
+            "gold_change_20d": "Yahoo Finance GC=F futures",
+            "gold_volatility_10d": "Yahoo Finance GC=F futures",
+            "dxy_change": dxy_source,
+            "sp500_change_5d": nasdaq_source,
+            "vix": source_by_name.get("vix", "احتياطي ثابت: 20.0"),
+            "gold_equity_corr": nasdaq_source,
+        }
+        quality = "live" if all(
+            live_sources[key].startswith("Yahoo Finance")
+            for key in ("current_price", "dxy_change", "sp500_change_5d", "vix")
+        ) else "partial"
+        if quality == "partial":
+            warnings.append("سعر الذهب محدث، لكن بعض المؤشرات الثانوية احتياطية أو غير مكتملة.")
         result: dict[str, Any] = {
             "current_price": float(gold.iloc[-1]), "price_change": g1,
             "gold_change_1d": _change(gold, 1), "gold_change_5d": _change(gold, 5),
             "gold_change_20d": _change(gold, 20),
             "gold_volatility_10d": float(returns.tail(10).std()) if len(returns) >= 3 else 0.006,
             "gold_history_available": len(gold) >= 6,
-            "dxy_change": _change(series["dxy"], 5) or 0.0,
-            "sp500_change_5d": _change(series["nasdaq"], 5) or 0.0,
-            "vix": float(series["vix"].iloc[-1]),
+            "dxy_change": dxy_change if dxy_change is not None else 0.0,
+            "sp500_change_5d": nasdaq_change if nasdaq_change is not None else 0.0,
+            "vix": vix_value if vix_value is not None else 20.0,
             "gold_equity_corr": 0.0, "gold_ai_correlation": 0.0,
             "volume_spike": 1.0, "tip_change": 0.0, "cpi_change": 0.0,
             "fed_stance": 0.0, "algo_intensity": 0.5, "open_interest_ratio": 1.0,
             "etf_outflow_ratio": 0.0, "ai_bubble_score": 0.0,
             "ai_earnings_surprise": 0.0, "ipo_sentiment": 0.0,
-            "data_source": "Yahoo Finance", "data_quality": "live",
-            "data_warnings": [], "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            "data_source": "Yahoo Finance" if quality == "live" else "Yahoo Finance GC=F + fallback indicators",
+            "data_sources": live_sources, "data_quality": quality,
+            "data_warnings": warnings, "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         }
         save_cached_data(result)
         return result

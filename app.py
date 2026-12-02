@@ -1,5 +1,9 @@
 """GOLD-X Arabic Streamlit dashboard; runs independently of the static index.html."""
 from __future__ import annotations
+import json
+import math
+from datetime import date
+from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -23,6 +27,39 @@ st.caption("لوحة تحليلية عربية لأسعار الذهب · الب
 @st.cache_data(ttl=300, show_spinner=False)
 def load_data():
     return fetch_live_data()
+
+
+def load_chart_data():
+    """Load only a well-formed local GC=F chart; never invent fallback prices."""
+    path = Path(__file__).resolve().parent / "chart_data.json"
+    try:
+        chart = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(chart, dict) or chart.get("ticker") != "GC=F":
+            return None
+        dates = chart.get("dates")
+        arrays = [chart.get(name) for name in ("open", "high", "low", "close")]
+        if not isinstance(dates, list) or len(dates) < 450 or len(dates) > 500:
+            return None
+        if any(not isinstance(values, list) or len(values) != len(dates) for values in arrays):
+            return None
+        parsed_dates = [date.fromisoformat(value) for value in dates]
+        if parsed_dates != sorted(parsed_dates) or len(set(parsed_dates)) != len(parsed_dates):
+            return None
+        numeric = []
+        for values in arrays:
+            converted = [float(value) for value in values]
+            if any(not math.isfinite(value) or value <= 0 for value in converted):
+                return None
+            numeric.append(converted)
+        opens, highs, lows, closes = numeric
+        if any(low > min(open_, close) or high < max(open_, close) or low > high
+               for open_, high, low, close in zip(opens, highs, lows, closes)):
+            return None
+        chart.update({"dates": [value.isoformat() for value in parsed_dates],
+                      "open": opens, "high": highs, "low": lows, "close": closes})
+        return chart
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return None
 
 with st.sidebar:
     st.header("الإعدادات")
@@ -54,6 +91,25 @@ st.info(result["recommendation"])
 
 main, advanced, about = st.tabs(["📊 التحليل", "🧭 مؤشرات إضافية", "ℹ️ عن النظام"])
 with main:
+    st.subheader("السجل التاريخي لعقود الذهب GC=F")
+    history = load_chart_data()
+    if history:
+        history_figure = go.Figure(go.Candlestick(
+            x=history["dates"], open=history["open"], high=history["high"],
+            low=history["low"], close=history["close"], name="GC=F",
+            increasing_line_color="#2ecc71", decreasing_line_color="#e74c3c",
+        ))
+        history_figure.update_layout(
+            height=430, paper_bgcolor="#161b22", plot_bgcolor="#161b22",
+            font_color="#e6edf3", margin=dict(l=10, r=10, t=15, b=10),
+            xaxis_title="التاريخ", yaxis_title="السعر (دولار/أونصة)",
+            xaxis_rangeslider_visible=False,
+        )
+        st.plotly_chart(history_figure, use_container_width=True, config={"displayModeBar": False})
+        st.caption(f"المصدر: Yahoo Finance · GC=F عقود ذهب آجلة، وليست XAU/USD الفورية · آخر تحديث UTC: {history.get('updated_at_utc', 'غير متاح')}")
+    else:
+        st.info("السجل التاريخي المحلي غير متاح أو غير صالح حالياً؛ لم تُعرض أسعار بديلة أو تجريبية.")
+
     left, right = st.columns([1.2, 1])
     with left:
         st.subheader("مساهمة المؤشرات (تقريبية)")
